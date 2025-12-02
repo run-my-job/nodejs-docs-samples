@@ -15,13 +15,14 @@
 name: Remove Label
 
 on:
-  workflow_call:
+  workflow_call: null
 
 permissions: {}
 
 jobs:
   remove_label:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     timeout-minutes: 5
     steps:
-    - run: echo "Label removal is currently skipped. Please remove the 'actions:force-run' label manually. See b/354216420"
+      - run: echo "Label removal is currently skipped. Please remove the 
+          'actions:force-run' label manually. See b/354216420"

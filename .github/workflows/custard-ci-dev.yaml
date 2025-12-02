@@ -13,11 +13,7 @@
 # limitations under the License.
 
 name: (legacy dev) Custard CI
-on:
-  push:
-    branches:
-      - main
-  pull_request:
+on: push
   # schedule:
   #   # https://crontab.guru/#0_12_*_*_0
   #   - cron: 0 12 * * 0 # At 12:00 on Sunday
@@ -28,7 +24,7 @@ env:
 jobs:
   affected:
     name: (legacy) Finding affected tests
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     timeout-minutes: 2
     outputs:
       nodejs-paths: ${{ steps.nodejs.outputs.paths }}
@@ -61,21 +57,25 @@ jobs:
           echo "setups=$(./cloud-samples-tools/bin/custard setup-files .github/config/nodejs-dev.jsonc paths.txt)" >> $GITHUB_OUTPUT
 
   nodejs-test:
-    if: github.event.pull_request && github.event.pull_request.head.repo.fork == false
+    if: github.event.pull_request && github.event.pull_request.head.repo.fork ==
+      false
     name: (legacy) test
     needs: affected
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     timeout-minutes: 120 # 2 hours hard limit
     permissions:
       id-token: write # needed for google-github-actions/auth
     strategy:
       fail-fast: false
       matrix:
-        path: ${{ fromJson(github.event_name == 'pull_request' && needs.affected.outputs.nodejs-paths || '[]') }}
+        path: ${{ fromJson(github.event_name == 'pull_request' && 
+          needs.affected.outputs.nodejs-paths || '[]') }}
     env:
       GOOGLE_SAMPLES_PROJECT: long-door-651
-      GOOGLE_SERVICE_ACCOUNT: kokoro-system-test@long-door-651.iam.gserviceaccount.com
-      CI_SETUP: ${{ toJson(fromJson(needs.affected.outputs.nodejs-setups)[matrix.path])}}
+      GOOGLE_SERVICE_ACCOUNT: 
+        kokoro-system-test@long-door-651.iam.gserviceaccount.com
+      CI_SETUP: ${{ 
+        toJson(fromJson(needs.affected.outputs.nodejs-setups)[matrix.path])}}
     steps:
       - name: CI Setup
         run: echo "${{ env.CI_SETUP }}"
@@ -85,11 +85,13 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ fromJson(env.CI_SETUP).node-version }}
-      - uses: google-github-actions/auth@6fc4af4b145ae7821d527454aa9bd537d1f2dc5f # v2
+      - uses: 
+          google-github-actions/auth@6fc4af4b145ae7821d527454aa9bd537d1f2dc5f     # v2
         id: auth
         with:
           project_id: ${{ env.GOOGLE_SAMPLES_PROJECT }}
-          workload_identity_provider: projects/1046198160504/locations/global/workloadIdentityPools/github-actions-pool/providers/github-actions-provider
+          workload_identity_provider: 
+            projects/1046198160504/locations/global/workloadIdentityPools/github-actions-pool/providers/github-actions-provider
           service_account: ${{ env.GOOGLE_SERVICE_ACCOUNT }}
           access_token_lifetime: 600s # 10 minutes
           token_format: 'id_token'
@@ -106,7 +108,8 @@ jobs:
             const serviceAccount = '${{ env.GOOGLE_SERVICE_ACCOUNT }}';
             const idToken = '${{ steps.auth.outputs.id_token }}';
             return await setupVars({projectId, core, setup, serviceAccount, idToken})
-      - uses: google-github-actions/get-secretmanager-secrets@e5bb06c2ca53b244f978d33348d18317a7f263ce # v2
+      - uses: 
+          google-github-actions/get-secretmanager-secrets@e5bb06c2ca53b244f978d33348d18317a7f263ce     # v2
         if: ${{ fromJson(steps.vars.outputs.result).secrets }}
         with:
           secrets: ${{ fromJson(steps.vars.outputs.result).secrets }}
